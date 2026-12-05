@@ -5,19 +5,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>BLLED Config Backup</title>
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
   <canvas id="particleCanvas"></canvas>
   <div id="container">
     <div id="header">
-      <img id="logo" src="/blled.svg" alt="BLLED Logo">
+      <img id="logo" src="blled.svg" alt="BLLED Logo">
       <h1>Backup & Restore</h1>
     </div>
     <div class="form-container">
       <div class="downloadConfigButton">
-        <button onclick="location.href='/configfile.json'">Download a backup</button>
+        <button onclick="location.href='configfile.json'">Download a backup</button>
       </div>
       <hr>
 
@@ -26,7 +26,7 @@
         <input type="file" id="configUpload" accept=".json" />
         <button type="submit">Upload Config</button>
         <div style="margin-top: 10px;">
-          <button type="button" class="ghost" onclick="location.href='/'">Back</button>
+          <button type="button" class="ghost" onclick="location.href='./'">Back</button>
         </div>
       </form>
 
@@ -52,7 +52,7 @@
       formData.append("config", file);
 
       const xhr = new XMLHttpRequest();
-      xhr.open("POST", "/configrestore", true);
+      xhr.open("POST", "configrestore", true);
       xhr.setRequestHeader("X-BLLED", "1");
 
       xhr.onload = function () {
@@ -76,13 +76,13 @@
       const maxAttempts = 30;
 
       const interval = setInterval(() => {
-        fetch("/")
+        fetch("./")
           .then(response => {
             if (response.ok) {
               clearInterval(interval);
               status.textContent = "Device is back online. Redirecting...";
               setTimeout(() => {
-                location.href = "/";
+                location.href = "./";
               }, 1000);
             }
           })

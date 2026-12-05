@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#1f262e">
     <title>BLLED Status</title>
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="style.css">
     <style>
         .stat { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
         .group > h2 + .stat { border-top: 0; }
@@ -43,8 +43,8 @@
                 <p class="state" id="linkState">Connecting…</p>
             </div>
             <nav class="pages" aria-label="Pages">
-                <a href="/status" aria-current="page">Status</a>
-                <a href="/">Lights</a>
+                <a href="status" aria-current="page">Status</a>
+                <a href="./">Lights</a>
             </nav>
         </header>
 
@@ -125,7 +125,7 @@
         </div>
 
         <div class="group links">
-            <a href="/webserial" target="_blank">Open the log</a>
+            <a href="webserial" target="_blank">Open the log</a>
         </div>
     </main>
 
@@ -172,7 +172,7 @@
         function hmsLoad() {
             if (hmsLoading || Date.now() - hmsFailedAt < 60000) return;
             const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-            hmsLoading = get('/hms.json')
+            hmsLoading = get('hms.json')
                 .catch(() => get('https://raw.githubusercontent.com/SCHSwork/BLLED-Plus/main/docs/hms_en.json'))
                 .then(t => { hmsTable = t; if (lastD) render(lastD); loadLog(); })
                 .catch(() => { hmsFailedAt = Date.now(); hmsLoading = null; });
@@ -301,7 +301,7 @@
         let quickBusy = false, quickTimer;
         $('dismissErr').onclick = async () => {
             $('dismissErr').disabled = true;
-            try { await post('/api/dismiss-error', {}); } catch (e) { }
+            try { await post('api/dismiss-error', {}); } catch (e) { }
             $('dismissErr').disabled = false;
         };
         async function post(url, params) {
@@ -315,7 +315,7 @@
         }
         document.querySelectorAll('input[name=qmode]').forEach(r => r.addEventListener('change', async () => {
             quickBusy = true;
-            try { await post('/api/quick', { mode: r.value }); } catch (e) { alert('Couldn’t change the light mode: ' + e.message); }
+            try { await post('api/quick', { mode: r.value }); } catch (e) { alert('Couldn’t change the light mode: ' + e.message); }
             setTimeout(() => quickBusy = false, 1500);
         }));
         $('qbright').addEventListener('input', e => {
@@ -324,7 +324,7 @@
             clearTimeout(quickTimer);
             // Send once the slider settles, so dragging doesn't flood the controller
             quickTimer = setTimeout(async () => {
-                try { await post('/api/quick', { brightness: e.target.value }); } catch (err) { }
+                try { await post('api/quick', { brightness: e.target.value }); } catch (err) { }
                 setTimeout(() => quickBusy = false, 1500);
             }, 250);
         });
@@ -333,7 +333,7 @@
             b.disabled = true;
             b.textContent = 'Saving and restarting…';
             try {
-                await post('/api/useDiscoveredSerial', {});
+                await post('api/useDiscoveredSerial', {});
                 b.textContent = 'Restarting, this page reconnects by itself';
             } catch (e) {
                 b.disabled = false;
@@ -345,7 +345,7 @@
         $('reconnectBtn').addEventListener('click', async () => {
             const b = $('reconnectBtn');
             b.disabled = true; b.textContent = 'Reconnecting…';
-            try { await post('/api/reconnect', {}); setTimeout(() => { b.disabled = false; b.textContent = 'Reconnect to printer'; }, 6000); }
+            try { await post('api/reconnect', {}); setTimeout(() => { b.disabled = false; b.textContent = 'Reconnect to printer'; }, 6000); }
             catch (e) { b.disabled = false; b.textContent = 'Couldn’t: ' + e.message; }
         });
         let restartArmed = null;
@@ -359,12 +359,12 @@
             clearTimeout(restartArmed); restartArmed = null;
             b.disabled = true; b.classList.remove('armed'); b.textContent = 'Restarting…';
             try {
-                await post('/api/restart', {});
+                await post('api/restart', {});
                 $('fixNote').textContent = 'Restarting. This page reconnects by itself.';
                 const t0 = Date.now();
                 const iv = setInterval(() => {
                     if (Date.now() - t0 < 6000) return;
-                    fetch('/api/status', { cache: 'no-store' }).then(r => r.json()).then(d => {
+                    fetch('api/status', { cache: 'no-store' }).then(r => r.json()).then(d => {
                         if (d.uptime !== undefined && d.uptime < 120) {
                             clearInterval(iv); render(d);
                             b.disabled = false; b.textContent = 'Restart controller';
@@ -380,7 +380,7 @@
         async function loadLog() {
             const el = $('actlog');
             try {
-                const r = await fetch('/api/log', { cache: 'no-store' });
+                const r = await fetch('api/log', { cache: 'no-store' });
                 const t = (await r.text()).trim();
                 const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 30;
                 // Add what each printer error code means under the line that has it
@@ -402,7 +402,7 @@
 
         let retry = 1000;
         function connect() {
-            const ws = new WebSocket('ws://' + location.host + '/ws');
+            const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + location.pathname.replace(/[^/]*$/, '') + 'ws');
             ws.onmessage = e => { try { render(JSON.parse(e.data)); retry = 1000; } catch (err) { console.error(err); } };
             ws.onclose = () => {
                 const ls = $('linkState');
@@ -412,7 +412,7 @@
                 retry = Math.min(retry * 2, 15000);
             };
         }
-        fetch('/api/status').then(r => r.json()).then(render).catch(() => { });
+        fetch('api/status').then(r => r.json()).then(render).catch(() => { });
         connect();
     </script>
     <script>
@@ -449,7 +449,7 @@
             if (onUpdatePage) {
                 if (rel.file) link(rel.file, 'Download ' + (rel.name || 'the update'));
                 t.innerHTML += ' Download the file, then choose it below.';
-            } else link('/fwupdate', 'Update now');
+            } else link('fwupdate', 'Update now');
             const skip = document.createElement('button'); skip.type = 'button'; skip.textContent = 'Not now';
             skip.onclick = () => { put(SKIP, rel.tag); box.remove(); };
             acts.appendChild(skip);
@@ -457,7 +457,7 @@
             const at = document.querySelector('.form-container') || document.querySelector('main.page > header') || document.body.firstElementChild;
             if (at && at.matches('header')) at.after(box); else if (at) at.before(box); else document.body.prepend(box);
         }
-        fetch('/api/status', { cache: 'no-store' }).then(r => r.json())
+        fetch('api/status', { cache: 'no-store' }).then(r => r.json())
             .then(d => d.fw && latest().then(rel => show(d.fw, rel)))
             .catch(() => { });
     })();

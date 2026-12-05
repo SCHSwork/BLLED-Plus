@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title>BLLED OTA Update</title>
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
@@ -13,7 +13,7 @@
 
     <div id="container">
         <div id="header">
-            <img id="logo" src="/blled.svg" alt="BLLED Logo">
+            <img id="logo" src="blled.svg" alt="BLLED Logo">
             <h1>Update firmware</h1>
         </div>
 
@@ -57,7 +57,7 @@
                 <button id="button-send" type="submit" disabled>Update Firmware</button>
 
                 <div style="margin-top: 10px;">
-                    <button type="button" class="ghost" onclick="location.href='/'">Back</button>
+                    <button type="button" class="ghost" onclick="location.href='./'">Back</button>
                 </div>
             </form>
             <p id="status">Status: Ready</p>
@@ -140,7 +140,7 @@
         // What the controller has actually received: the browser's own count can run ahead
         function startPolling() {
             otaPoll = setInterval(() => {
-                fetch('/api/ota', { cache: 'no-store' }).then(r => r.json()).then(d => {
+                fetch('api/ota', { cache: 'no-store' }).then(r => r.json()).then(d => {
                     if (!d.active && !d.bytes) return;
                     if (d.total) otaSize = d.total;
                     if (!serverCounts) { serverCounts = true; otaSeen = 0; rateHist = []; } // switch to the real count
@@ -152,7 +152,7 @@
 
         // The version before the update, so the page can tell whether the new one actually installed
         let fwBefore = null, uploadedAll = false;
-        fetch('/api/status').then(r => r.json()).then(d => fwBefore = d.fw).catch(() => {});
+        fetch('api/status').then(r => r.json()).then(d => fwBefore = d.fw).catch(() => {});
 
         // After an upload: wait for the controller to come back and report which version it runs.
         // This also catches an upload that went through but whose reply got lost in the restart.
@@ -170,7 +170,7 @@
             };
             const interval = setInterval(() => {
                 const waited = (Date.now() - started) / 1000;
-                fetch('/api/status', { cache: 'no-store' })
+                fetch('api/status', { cache: 'no-store' })
                     .then(r => r.json())
                     .then(d => {
                         const restarted = sawDown || d.uptime < waited + 5;
@@ -191,7 +191,7 @@
                                 _('otaSub').textContent = 'Running ' + d.fw + '. Took ' + Math.round((Date.now() - otaStart) / 1000) + ' s.';
                                 _('status').textContent = "Updated to " + d.fw + ".";
                                 alertToast("success", "Updated to " + d.fw);
-                                setTimeout(() => location.href = "/", 2500);
+                                setTimeout(() => location.href = "./", 2500);
                             }
                         });
                     })
@@ -221,7 +221,7 @@
             ajax.addEventListener("loadstart", startHandler, false);
             ajax.addEventListener("error", errorHandler, false);
             ajax.addEventListener("abort", abortHandler, false);
-            ajax.open("POST", "/update");
+            ajax.open("POST", "update");
             ajax.setRequestHeader("X-BLLED", "1");
             ajax.send(formdata);
         }
@@ -317,7 +317,7 @@
             if (onUpdatePage) {
                 if (rel.file) link(rel.file, 'Download ' + (rel.name || 'the update'));
                 t.innerHTML += ' Download the file, then choose it below.';
-            } else link('/fwupdate', 'Update now');
+            } else link('fwupdate', 'Update now');
             const skip = document.createElement('button'); skip.type = 'button'; skip.textContent = 'Not now';
             skip.onclick = () => { put(SKIP, rel.tag); box.remove(); };
             acts.appendChild(skip);
@@ -325,7 +325,7 @@
             const at = document.querySelector('.form-container') || document.querySelector('main.page > header') || document.body.firstElementChild;
             if (at && at.matches('header')) at.after(box); else if (at) at.before(box); else document.body.prepend(box);
         }
-        fetch('/api/status', { cache: 'no-store' }).then(r => r.json())
+        fetch('api/status', { cache: 'no-store' }).then(r => r.json())
             .then(d => d.fw && latest().then(rel => show(d.fw, rel)))
             .catch(() => { });
     })();
@@ -350,7 +350,7 @@
             $l('lmBox').hidden = true; btn.hidden = false;
             if (d.error) { $l('lmMsg').textContent = "The move stopped: " + d.error + '. Nothing was changed that matters: the controller is still running this version. You can try again.'; btn.textContent = 'Try again'; }
         }
-        function refresh() { return fetch('/api/layout', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d) show(d); return d; }); }
+        function refresh() { return fetch('api/layout', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d) show(d); return d; }); }
         function follow() {
             if (poll) return;
             t0 = Date.now();
@@ -360,8 +360,8 @@
                 }).catch(() => {
                     // Restarting: wait for the full edition to come back
                     $l('lmStep').textContent = 'Restarting into the full edition';
-                    fetch('/api/status', { cache: 'no-store' }).then(r => r.json()).then(s => {
-                        if (s.edition === 'full') { clearInterval(poll); poll = null; $l('lmBox').hidden = true; $l('lmMsg').textContent = 'Done! This controller is on the larger layout and running the full edition (' + s.fw + ').'; $l('lmRisk').hidden = true; setTimeout(() => location.href = '/', 4000); }
+                    fetch('api/status', { cache: 'no-store' }).then(r => r.json()).then(s => {
+                        if (s.edition === 'full') { clearInterval(poll); poll = null; $l('lmBox').hidden = true; $l('lmMsg').textContent = 'Done! This controller is on the larger layout and running the full edition (' + s.fw + ').'; $l('lmRisk').hidden = true; setTimeout(() => location.href = './', 4000); }
                     }).catch(() => { });
                 });
             }, 2000);
@@ -370,7 +370,7 @@
             const b = $l('lmBtn');
             if (!armed) { b.textContent = 'Tap again to start'; armed = setTimeout(() => { armed = null; b.textContent = 'Move to the larger layout'; }, 5000); return; }
             clearTimeout(armed); armed = null; b.hidden = true;
-            fetch('/api/layout', { method: 'POST', headers: { 'X-BLLED': '1' } }).then(r => {
+            fetch('api/layout', { method: 'POST', headers: { 'X-BLLED': '1' } }).then(r => {
                 if (!r.ok) return r.text().then(t => { $l('lmMsg').textContent = t; b.hidden = false; b.textContent = 'Move to the larger layout'; });
                 follow();
             });
@@ -432,7 +432,7 @@
                 btn.hidden = false; btn.textContent = 'Check again'; btn.dataset.do = 'check';
             }
         }
-        function refresh() { return fetch('/api/github-update', { cache: 'no-store' }).then(r => r.json()).then(d => { show(d); return d; }); }
+        function refresh() { return fetch('api/github-update', { cache: 'no-store' }).then(r => r.json()).then(d => { show(d); return d; }); }
         // If the controller stops answering (busy, restarting, Wi-Fi blip), say so and keep trying
         // instead of sitting on the last message forever
         let lost = 0, recover = null;
@@ -444,7 +444,7 @@
         }
         function start(what) {
             const f = new FormData(); f.append('do', what);
-            return fetch('/api/github-update', { method: 'POST', body: f, headers: { 'X-BLLED': '1' } }).then(r => {
+            return fetch('api/github-update', { method: 'POST', body: f, headers: { 'X-BLLED': '1' } }).then(r => {
                 if (!r.ok) return r.text().then(t => { $g('ghMsg').textContent = t; });
                 if (!poll) poll = setInterval(() => refresh().then(d => { lost = 0; if (!d.busy && d.state !== 'installed') { clearInterval(poll); poll = null; } }).catch(lostContact), 1000);
             }).catch(() => { lost = 3; lostContact(); });
@@ -456,12 +456,12 @@
             $g('ghSub').textContent = 'Installed. Restarting into ' + plain(tag) + '...';
             t0 = Date.now();
             const iv = setInterval(() => {
-                fetch('/api/status', { cache: 'no-store' }).then(r => r.json()).then(d => {
+                fetch('api/status', { cache: 'no-store' }).then(r => r.json()).then(d => {
                     if (d.fw === plain(tag)) {
                         clearInterval(iv); $g('ghStep').textContent = 'Done';
                         $g('ghSub').textContent = 'Running ' + d.fw + '.';
                         $g('ghMsg').textContent = 'Updated to ' + d.fw + '. Going back to the home page...';
-                        setTimeout(() => location.href = '/', 2500);
+                        setTimeout(() => location.href = './', 2500);
                     } else if (Date.now() - t0 > 150000) {
                         clearInterval(iv); $g('ghMsg').textContent = 'Still on ' + d.fw + " - the new version didn't start, so the controller kept the old one.";
                     }

@@ -193,7 +193,7 @@ h2 {
         <canvas id="particleCanvas"></canvas>
     <div class="section main text-center">
         <div id="header">
-            <img id="logo" src="/blled.svg">
+            <img id="logo" src="blled.svg">
             <h1>BLLED Web Serial</h1>
         </div>
 
@@ -240,7 +240,7 @@ h2 {
 </body>
 <script src="particleCanvas.js"></script>
 <script>
-    let gateway = `ws://${window.location.host + window.location.pathname}ws`;
+    let gateway = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host + window.location.pathname}ws`;
     let websocket;
     let textArea = document.getElementById("record");
     let enableFlowLock = false;
@@ -265,7 +265,8 @@ h2 {
     }
 
     function initCommandHistory() {
-        const json = localStorage.history;
+        let json = null;
+        try { json = localStorage.history; } catch (e) { } // not available when opened through Home Assistant
         commandHistory = json ? JSON.parse(json) : [];
         commandHistoryIdx = commandHistory.length;
     }
@@ -372,7 +373,7 @@ h2 {
         }
         commandHistoryIdx = commandHistory.length;
         document.getElementById("command-text").value = "";
-        localStorage.history = JSON.stringify(commandHistory);
+        try { localStorage.history = JSON.stringify(commandHistory); } catch (e) { }
     }
 
     setInterval(() => {

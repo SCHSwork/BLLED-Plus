@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#1f262e">
     <title>BLLED Lights</title>
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
@@ -17,8 +17,8 @@
                 <p class="state" id="linkState">Connecting…</p>
             </div>
             <nav class="pages" aria-label="Pages">
-                <a href="/status">Status</a>
-                <a href="/" aria-current="page">Lights</a>
+                <a href="status">Status</a>
+                <a href="./" aria-current="page">Lights</a>
             </nav>
         </header>
 
@@ -225,7 +225,7 @@
                         <input type="time" id="autoUpdateEnd" name="autoUpdateEnd" value="05:00" style="flex:1;min-width:0">
                     </div>
                 </div>
-                <p class="row"><a href="/fwupdate" style="color:var(--accent);font-weight:600">Check for updates now</a></p>
+                <p class="row"><a href="fwupdate" style="color:var(--accent);font-weight:600">Check for updates now</a></p>
             </div>
         </section>
 
@@ -481,11 +481,11 @@ HMS_0C00_0300_0003_000B = off"></textarea>
         <!-- Device -->
         <section class="panel" data-panel="device" role="tabpanel" hidden>
             <div class="group links">
-                <a href="/status">Live status</a>
-                <a href="/wifi">Wi-Fi and printer connection</a>
-                <a href="/fwupdate">Update firmware</a>
-                <a href="/backuprestore">Back up or restore settings</a>
-                <a href="/webserial" target="_blank">Log</a>
+                <a href="status">Live status</a>
+                <a href="wifi">Wi-Fi and printer connection</a>
+                <a href="fwupdate">Update firmware</a>
+                <a href="backuprestore">Back up or restore settings</a>
+                <a href="webserial" target="_blank">Log</a>
             </div>
             <div class="group">
                 <h2>Logging</h2>
@@ -597,7 +597,7 @@ HMS_0C00_0300_0003_000B = off"></textarea>
             const old = btn.textContent;
             btn.disabled = true;
             try {
-                const r = await fetch('/api/preview', {
+                const r = await fetch('api/preview', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-BLLED': '1' },
                     body: new URLSearchParams(params)
@@ -637,7 +637,7 @@ HMS_0C00_0300_0003_000B = off"></textarea>
         const calOut = () => document.querySelectorAll('.cal-slider').forEach(r => r.nextElementSibling.textContent = r.value + '%');
         async function calSend() {
             try {
-                const r = await fetch('/api/preview', {
+                const r = await fetch('api/preview', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-BLLED': '1' },
                     body: new URLSearchParams({ special: 'calibrate', rgb: calColor, calR: $('calR').value, calG: $('calG').value, calB: $('calB').value })
@@ -719,7 +719,7 @@ HMS_0C00_0300_0003_000B = off"></textarea>
 
         async function loadConfig() {
             try {
-                const r = await fetch('/getConfig');
+                const r = await fetch('getConfig');
                 if (!r.ok) throw new Error((await r.text()) || r.status);
                 const c = await r.json();
                 const num = (v, d) => (v === undefined || v === null) ? d : v;
@@ -843,7 +843,7 @@ HMS_0C00_0300_0003_000B = off"></textarea>
         form.addEventListener('submit', async e => {
             e.preventDefault();
             try {
-                const r = await fetch('/submitConfig', {
+                const r = await fetch('submitConfig', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-BLLED': '1' },
                     body: new URLSearchParams(new FormData(form))
@@ -876,7 +876,7 @@ HMS_0C00_0300_0003_000B = off"></textarea>
         const ago = s => s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago';
         async function notifyStatus() {
             try {
-                const d = await (await fetch('/api/notify', { cache: 'no-store' })).json();
+                const d = await (await fetch('api/notify', { cache: 'no-store' })).json();
                 for (const k of ['discord', 'ntfy', 'webhook']) {
                     const s = d[k], el = $('nStat-' + k);
                     if (!el || !s) continue;
@@ -894,7 +894,7 @@ HMS_0C00_0300_0003_000B = off"></textarea>
             all.forEach(x => x.disabled = true);
             try {
                 const body = new URLSearchParams({ event: b.dataset.ntest, service: $('nTestTo').value });
-                const r = await fetch('/api/notify/test', { method: 'POST', headers: { 'X-BLLED': '1', 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+                const r = await fetch('api/notify/test', { method: 'POST', headers: { 'X-BLLED': '1', 'Content-Type': 'application/x-www-form-urlencoded' }, body });
                 if (!r.ok) throw new Error(await r.text());
                 toast('Sending a test…');
                 // Poll until it's done (HTTPS can take a few seconds)
@@ -942,7 +942,7 @@ HMS_0C00_0300_0003_000B = off"></textarea>
 
         let retry = 1000;
         function connect() {
-            const ws = new WebSocket('ws://' + location.host + '/ws');
+            const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + location.pathname.replace(/[^/]*$/, '') + 'ws');
             ws.onmessage = e => { try { render(JSON.parse(e.data)); retry = 1000; } catch (err) { } };
             ws.onclose = () => {
                 const ls = $('linkState');
@@ -954,7 +954,7 @@ HMS_0C00_0300_0003_000B = off"></textarea>
         }
 
         loadConfig();
-        fetch('/api/status').then(r => r.json()).then(render).catch(() => { });
+        fetch('api/status').then(r => r.json()).then(render).catch(() => { });
         connect();
     </script>
     <script>
@@ -991,7 +991,7 @@ HMS_0C00_0300_0003_000B = off"></textarea>
             if (onUpdatePage) {
                 if (rel.file) link(rel.file, 'Download ' + (rel.name || 'the update'));
                 t.innerHTML += ' Download the file, then choose it below.';
-            } else link('/fwupdate', 'Update now');
+            } else link('fwupdate', 'Update now');
             const skip = document.createElement('button'); skip.type = 'button'; skip.textContent = 'Not now';
             skip.onclick = () => { put(SKIP, rel.tag); box.remove(); };
             acts.appendChild(skip);
@@ -999,7 +999,7 @@ HMS_0C00_0300_0003_000B = off"></textarea>
             const at = document.querySelector('.form-container') || document.querySelector('main.page > header') || document.body.firstElementChild;
             if (at && at.matches('header')) at.after(box); else if (at) at.before(box); else document.body.prepend(box);
         }
-        fetch('/api/status', { cache: 'no-store' }).then(r => r.json())
+        fetch('api/status', { cache: 'no-store' }).then(r => r.json())
             .then(d => d.fw && latest().then(rel => show(d.fw, rel)))
             .catch(() => { });
     })();

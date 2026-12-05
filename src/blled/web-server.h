@@ -1031,7 +1031,7 @@ void handleFactoryResetPage(AsyncWebServerRequest *request)
                   // (kept short: every byte counts in the lite edition)
                   "<!DOCTYPE html><meta name=viewport content='width=device-width'><title>Factory reset</title>"
                   "<body style=font-family:sans-serif><h1>Factory reset</h1><p>Erases all settings and restarts the controller.<p>"
-                  "<button onclick=\"fetch('/factoryreset',{method:'POST',headers:{'X-BLLED':1}}).then(r=>r.text(),()=>'Restarting')"
+                  "<button onclick=\"fetch('factoryreset',{method:'POST',headers:{'X-BLLED':1}}).then(r=>r.text(),()=>'Restarting')"
                   ".then(t=>m.textContent=t)\">Erase all settings</button><p id=m role=status>");
 }
 

@@ -5,14 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title>BLLED WiFi Setup</title>
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
     <canvas id="particleCanvas" style="background: rgb(20,80,49);"></canvas>
     <div id="container">
         <div id="header">
-            <img id="logo" src="/blled.svg" alt="BLLED Logo">
+            <img id="logo" src="blled.svg" alt="BLLED Logo">
             <h1>Wi-Fi and printer</h1>
         </div>
 
@@ -54,7 +54,7 @@
 
             <div style="display: flex; gap: 10px; justify-content: space-between;">
                 <button type="submit">Save</button>
-                <button type="button" class="ghost" onclick="location.href='/'">Back</button>
+                <button type="button" class="ghost" onclick="location.href='./'">Back</button>
             </div>
         </form>
     </div>
@@ -149,7 +149,7 @@
         async function loadNetworks() {
             try {
                 alertToast("info", "Retrieving network scan, please wait...");
-                const res = await fetch("/wifiScan");
+                const res = await fetch("wifiScan");
                 const data = await res.json();
                 const container = document.getElementById("networks");
                 container.innerHTML = "";
@@ -202,7 +202,7 @@
             }
 
             try {
-                const res = await fetch("/submitWiFi", {
+                const res = await fetch("submitWiFi", {
                     method: "POST",
                     headers: { "Content-Type": "application/x-www-form-urlencoded", "X-BLLED": "1" },
                     body: `ssid=${encodeURIComponent(ssid)}&pass=${encodeURIComponent(pass)}&bssid=${encodeURIComponent(bssid)}&host=${encodeURIComponent(host)}&printerIP=${encodeURIComponent(printerIP)}&printerSerial=${encodeURIComponent(printerSerial)}&accessCode=${encodeURIComponent(accessCode)}&webUser=${encodeURIComponent(webUser)}&webPass=${encodeURIComponent(webPass)}`
@@ -222,7 +222,7 @@
         let savedSSID = "";
         async function loadPrinterConfig() {
             try {
-                const res = await fetch("/config.json");
+                const res = await fetch("config.json");
                 const config = await res.json();
                 document.getElementById("ssid").value = config.ssid || "";
                 savedSSID = config.ssid || "";
@@ -254,7 +254,7 @@
             list.innerHTML = "Loading...";
 
             try {
-                const res = await fetch("/printerList");
+                const res = await fetch("printerList");
                 const printers = await res.json();
 
                 if (printers.length === 0) {
