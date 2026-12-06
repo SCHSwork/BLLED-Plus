@@ -402,7 +402,7 @@
 
         let retry = 1000;
         function connect() {
-            const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + location.pathname.replace(/[^/]*$/, '') + 'ws');
+            const ws = new WebSocket(location.href.replace(/^http/, 'ws').replace(/[^/]*$/, 'ws'));
             ws.onmessage = e => { try { render(JSON.parse(e.data)); retry = 1000; } catch (err) { console.error(err); } };
             ws.onclose = () => {
                 const ls = $('linkState');
